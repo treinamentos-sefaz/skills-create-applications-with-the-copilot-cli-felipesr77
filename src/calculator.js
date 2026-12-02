@@ -7,8 +7,11 @@
  *   subtraction  (-)  subtração
  *   multiplication  (*)  multiplicação
  *   division    (/)  divisão (divisão por zero gera erro)
+ *   modulo      (%)  resto da divisão (divisor zero gera erro)
+ *   power       (^)  exponenciação (resultado não finito gera erro)
+ *   squareRoot  (√)  raiz quadrada (número negativo gera erro)
  *
- * Uso: node src/calculator.js <operação> <a> <b>
+ * Uso: node src/calculator.js <operação> <a> [b]
  */
 
 const operations = {
@@ -23,33 +26,52 @@ const operations = {
     if (b === 0) throw new Error('Erro: divisão por zero não é permitida.');
     return a / b;
   },
+  // Módulo: resto de a / b (lança erro se b for zero)
+  modulo: (a, b) => {
+    if (b === 0) throw new Error('Erro: módulo por zero não é permitido.');
+    return a % b;
+  },
+  // Exponenciação: base ^ exponent (lança erro se o resultado não for um número finito)
+  power: (base, exponent) => {
+    const result = base ** exponent;
+    if (!Number.isFinite(result)) {
+      throw new Error('Erro: resultado da exponenciação não é um número finito.');
+    }
+    return result;
+  },
+  // Raiz quadrada: √n (lança erro se n for negativo)
+  squareRoot: (n) => {
+    if (n < 0) throw new Error('Erro: raiz quadrada de número negativo não é permitida.');
+    return Math.sqrt(n);
+  },
 };
 
 function usage() {
   return [
-    'Uso: node src/calculator.js <operação> <a> <b>',
-    'Operações: addition, subtraction, multiplication, division',
-    'Exemplo: node src/calculator.js addition 2 3',
+    'Uso: node src/calculator.js <operação> <a> [b]',
+    'Operações: addition, subtraction, multiplication, division, modulo, power, squareRoot',
+    'Exemplos: node src/calculator.js addition 2 3',
+    '          node src/calculator.js squareRoot 16',
   ].join('\n');
 }
 
 function main(args) {
-  const [op, rawA, rawB] = args;
-  const a = Number(rawA);
-  const b = Number(rawB);
+  const [op, ...rawOperands] = args;
+  const valid = Object.prototype.hasOwnProperty.call(operations, op);
+  const operands = rawOperands.map(Number);
 
   if (
-    args.length !== 3 ||
-    !Object.prototype.hasOwnProperty.call(operations, op) ||
-    rawA.trim() === '' || rawB.trim() === '' ||
-    Number.isNaN(a) || Number.isNaN(b)
+    !valid ||
+    rawOperands.length !== operations[op].length ||
+    rawOperands.some((raw) => raw.trim() === '') ||
+    operands.some(Number.isNaN)
   ) {
     console.error(usage());
     process.exit(1);
   }
 
   try {
-    console.log(operations[op](a, b));
+    console.log(operations[op](...operands));
   } catch (err) {
     console.error(err.message);
     process.exit(1);
