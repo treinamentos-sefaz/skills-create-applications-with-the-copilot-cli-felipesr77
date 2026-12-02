@@ -23,6 +23,18 @@ const operations = {
     if (b === 0) throw new Error('Erro: divisão por zero não é permitida.');
     return a / b;
   },
+  // Módulo: resto da divisão de a por b (lança erro se b for zero)
+  modulo: (a, b) => {
+    if (b === 0) throw new Error('Erro: módulo por zero não é permitido.');
+    return a % b;
+  },
+  // Potência: base elevada a exponent
+  power: (base, exponent) => base ** exponent,
+  // Raiz quadrada de n (lança erro se n for negativo)
+  squareRoot: (n) => {
+    if (n < 0) throw new Error('Erro: raiz quadrada de número negativo não é permitida.');
+    return Math.sqrt(n);
+  },
 };
 
 function usage() {
