@@ -3,23 +3,23 @@
  * Calculadora CLI
  *
  * Operações suportadas:
- *   add       (+)  adição
- *   subtract  (-)  subtração
- *   multiply  (*)  multiplicação
- *   divide    (/)  divisão (divisão por zero gera erro)
+ *   addition       (+)  adição
+ *   subtraction  (-)  subtração
+ *   multiplication  (*)  multiplicação
+ *   division    (/)  divisão (divisão por zero gera erro)
  *
  * Uso: node src/calculator.js <operação> <a> <b>
  */
 
 const operations = {
   // Adição: a + b
-  add: (a, b) => a + b,
+  addition: (a, b) => a + b,
   // Subtração: a - b
-  subtract: (a, b) => a - b,
+  subtraction: (a, b) => a - b,
   // Multiplicação: a * b
-  multiply: (a, b) => a * b,
+  multiplication: (a, b) => a * b,
   // Divisão: a / b (lança erro se b for zero)
-  divide: (a, b) => {
+  division: (a, b) => {
     if (b === 0) throw new Error('Erro: divisão por zero não é permitida.');
     return a / b;
   },
@@ -28,8 +28,8 @@ const operations = {
 function usage() {
   return [
     'Uso: node src/calculator.js <operação> <a> <b>',
-    'Operações: add, subtract, multiply, divide',
-    'Exemplo: node src/calculator.js add 2 3',
+    'Operações: addition, subtraction, multiplication, division',
+    'Exemplo: node src/calculator.js addition 2 3',
   ].join('\n');
 }
 
