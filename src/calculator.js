@@ -7,8 +7,12 @@
  *   subtraction  (-)  subtração
  *   multiplication  (*)  multiplicação
  *   division    (/)  divisão (divisão por zero gera erro)
+ *   modulo      (%)  resto da divisão
+ *   power       (^)  exponenciação
+ *   squareRoot       raiz quadrada
  *
  * Uso: node src/calculator.js <operação> <a> <b>
+ *      node src/calculator.js squareRoot <a>
  */
 
 const operations = {
@@ -23,12 +27,32 @@ const operations = {
     if (b === 0) throw new Error('Erro: divisão por zero não é permitida.');
     return a / b;
   },
+  // Módulo: resto da divisão de a por b
+  modulo: (a, b) => {
+    if (b === 0) throw new Error('Erro: módulo por zero não é permitido.');
+    return a % b;
+  },
+  // Potência: base elevada ao expoente
+  power: (base, exponent) => {
+    if (base === 0 && exponent < 0) {
+      throw new Error('Erro: zero não pode ser elevado a um expoente negativo.');
+    }
+    const result = Math.pow(base, exponent);
+    if (Number.isNaN(result)) throw new Error('Erro: potência não definida nos números reais.');
+    return result;
+  },
+  // Raiz quadrada: definida para números não negativos
+  squareRoot: (n) => {
+    if (n < 0) throw new Error('Erro: raiz quadrada de número negativo não é permitida.');
+    return Math.sqrt(n);
+  },
 };
 
 function usage() {
   return [
     'Uso: node src/calculator.js <operação> <a> <b>',
-    'Operações: addition, subtraction, multiplication, division',
+    '     node src/calculator.js squareRoot <a>',
+    'Operações: addition, subtraction, multiplication, division, modulo, power, squareRoot',
     'Exemplo: node src/calculator.js addition 2 3',
   ].join('\n');
 }
@@ -39,10 +63,10 @@ function main(args) {
   const b = Number(rawB);
 
   if (
-    args.length !== 3 ||
+    args.length !== (op === 'squareRoot' ? 2 : 3) ||
     !Object.prototype.hasOwnProperty.call(operations, op) ||
-    rawA.trim() === '' || rawB.trim() === '' ||
-    Number.isNaN(a) || Number.isNaN(b)
+    rawA.trim() === '' || (op !== 'squareRoot' && rawB.trim() === '') ||
+    Number.isNaN(a) || (op !== 'squareRoot' && Number.isNaN(b))
   ) {
     console.error(usage());
     process.exit(1);

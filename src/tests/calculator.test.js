@@ -37,12 +37,43 @@ describe('division', () => {
   });
 });
 
+describe('modulo', () => {
+  test('resto da divisão', () => expect(operations.modulo(10, 3)).toBe(1));
+  test('dividendo negativo', () => expect(operations.modulo(-10, 3)).toBe(-1));
+  test('módulo por zero lança erro', () => {
+    expect(() => operations.modulo(10, 0)).toThrow('módulo por zero');
+  });
+});
+
+describe('power', () => {
+  test('potência inteira', () => expect(operations.power(2, 3)).toBe(8));
+  test('expoente negativo', () => expect(operations.power(2, -2)).toBe(0.25));
+  test('expoente fracionário', () => expect(operations.power(9, 0.5)).toBe(3));
+  test('zero elevado a expoente negativo lança erro', () => {
+    expect(() => operations.power(0, -1)).toThrow('expoente negativo');
+  });
+  test('base negativa e expoente fracionário lançam erro', () => {
+    expect(() => operations.power(-1, 0.5)).toThrow('números reais');
+  });
+});
+
+describe('squareRoot', () => {
+  test('raiz quadrada', () => expect(operations.squareRoot(9)).toBe(3));
+  test('raiz de zero', () => expect(operations.squareRoot(0)).toBe(0));
+  test('número negativo lança erro', () => {
+    expect(() => operations.squareRoot(-1)).toThrow('raiz quadrada de número negativo');
+  });
+});
+
 describe('CLI', () => {
   test.each([
     [['addition', '2', '3'], '5'],
     [['subtraction', '10', '4'], '6'],
     [['multiplication', '45', '2'], '90'],
     [['division', '20', '5'], '4'],
+    [['modulo', '10', '3'], '1'],
+    [['power', '2', '3'], '8'],
+    [['squareRoot', '9'], '3'],
   ])('%j imprime %s', (args, expected) => {
     const r = run(...args);
     expect(r.status).toBe(0);
@@ -56,12 +87,28 @@ describe('CLI', () => {
   });
 
   test.each([
+    [['modulo', '1', '0'], 'módulo por zero'],
+    [['power', '0', '-1'], 'expoente negativo'],
+    [['power', '-1', '0.5'], 'números reais'],
+    [['squareRoot', '-1'], 'raiz quadrada de número negativo'],
+  ])('%j exibe erro e sai com código 1', (args, message) => {
+    const r = run(...args);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(message);
+  });
+
+  test.each([
     [[]],
     [['addition', '1']],
     [['pow', '2', '3']],
     [['addition', 'a', '3']],
     [['addition', '1', '2', '3']],
     [['addition', '', '3']],
+    [['squareRoot']],
+    [['squareRoot', '']],
+    [['squareRoot', 'abc']],
+    [['squareRoot', '9', '2']],
+    [['modulo', '1']],
   ])('entrada inválida %j exibe uso', (args) => {
     const r = run(...args);
     expect(r.status).toBe(1);
